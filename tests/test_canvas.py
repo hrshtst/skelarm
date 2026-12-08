@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import gc
 import math
 import os
 import warnings
@@ -303,7 +304,11 @@ def test_drag_to_pose_switches_mouse_posing_on_and_off(qapp, drag: bool) -> None
     from PyQt6.QtCore import QEvent, QPointF, Qt
     from PyQt6.QtGui import QMouseEvent
 
-    canvas = _two_link_viewer().canvas
+    # Hold the viewer: it owns the canvas, and once dropped it lives only until the garbage
+    # collector reaches its reference cycle, which then destroys the canvas mid-test.
+    viewer = _two_link_viewer()
+    canvas = viewer.canvas
+    gc.collect()  # so a dropped viewer fails here every time, not by the collector's timing
     canvas.resize(400, 400)
     emitted: list[None] = []
     canvas.pose_changed.connect(lambda: emitted.append(None))

@@ -67,9 +67,12 @@ requires = ["uv_build>=0.9.16,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv]
-# Lock-only (not published metadata). PyQt6 6.12.0 ships a QtGui.pyi that isn't valid Python
-# (`*args, /`), which aborts mypy; the runtime is fine. Drop this once a later release fixes it.
-constraint-dependencies = ["pyqt6!=6.12.0"]
+# Lock-only (not published metadata): PyQt6 releases whose stubs break the type checkers while
+# the runtime is fine. 6.12.0 ships a QtGui.pyi that isn't valid Python (`*args, /`), which
+# aborts mypy. 6.12.1 types `parent` as `typing.Self` (QWidget, QObject, ...), rejecting
+# `super().__init__(parent)`, and makes pyqtSignal's `arguments` keyword required. Drop these
+# once a later release fixes them.
+constraint-dependencies = ["pyqt6!=6.12.0,!=6.12.1"]
 
 [tool.uv.build-backend]
 source-include = ["examples/**", "tools/**"]
